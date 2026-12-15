@@ -1,0 +1,22 @@
+{
+  "runner_up": [
+    "A2_R11_ema_exit0_attn_seed42",
+    "A2_R11_ema_exit0_attn_seed43",
+    "A2_R11_ema_exit0_attn_seed44",
+    "A2_R11_ema_exit0_attn_seed45",
+    "A2_R11_ema_exit0_attn_seed46"
+  ],
+  "submitted": [
+    "A2_R11_all_seed42",
+    "A2_R11_all_seed43",
+    "A2_R11_all_seed44",
+    "A2_R11_all_seed45",
+    "A2_R11_all_seed46"
+  ],
+  "ablation": [
+    "A2_R11_ema_seed42",
+    "A2_R11_ema_exit0_seed42",
+    "A2_R11_ema_attn_seed42",
+    "A2_R11_all_first6_seed42"
+  ]
+}

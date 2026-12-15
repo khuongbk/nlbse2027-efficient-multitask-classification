@@ -1,0 +1,26 @@
+{
+  "name": "A2_R11_all_first6_seed42",
+  "teacher_layers": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "micro_batch": 16,
+  "ffn_size": 1536,
+  "epochs": 14,
+  "validation": "inner",
+  "ema_decay": 0.999,
+  "exit0": true,
+  "head": "attn",
+  "teacher_logits": "oof",
+  "oof_dir": "cache/oof",
+  "work_root": "runs/rebuttal",
+  "seed": 42,
+  "split_seed": 42,
+  "importance_seed": 42,
+  "calibrate_runtime_with_baseline": false,
+  "t4_runtime_factor": 2.0
+}
