@@ -18,10 +18,11 @@ git pull && git checkout exp/rebuttal-runs
 GPUS="0 1 2" bash scripts/run_rebuttal.sh      # PYTHON=/path/to/python if needed
 ```
 
-- **reuse mode** (9 runs, about 5.5 h on 3 V100): chosen when `teacher/unixcoder12_teacher.pt` and
-  `cache/oof/fold0-3.npz` already exist. They must be the files the five-seed sweep used.
-- **retrain mode** (teacher + 4 fold teachers + 14 runs, about 13 h on 3 V100): chosen otherwise.
-  The teacher trains with DDP on 4, 2 or 1 GPUs (never 3, so the effective batch stays 64).
+- Default: only the runner-up's five seeds (about 3.5 h on 3 V100), reusing the teacher and OOF
+  logits of the five-seed sweep (`teacher/unixcoder12_teacher.pt`, `cache/oof/fold0-3.npz`). The
+  script stops if they are missing.
+- `ABLATIONS=1` adds the four single-seed ablations. `ALLOW_RETRAIN=1` retrains a missing teacher and
+  the fold teachers and adds the submitted recipe's five seeds (about 13 h); not planned.
 - The mode is written to `mode.txt` on the first start. Restarting the same command skips finished
   runs, so a crash or a reboot only loses the run in progress.
 - At the end: `summary.md` / `summary.json` and per-run `runs/*/results.json` are written here, and

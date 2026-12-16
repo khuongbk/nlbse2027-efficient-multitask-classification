@@ -3,11 +3,12 @@
 #   GPUS="0 1 2" bash scripts/run_rebuttal.sh
 #   PYTHON=/path/to/python      interpreter with requirements.txt
 #
-# Mode is decided once, from what exists before the run:
-#   reuse    teacher/unixcoder12_teacher.pt and cache/oof/fold0-3.npz exist (the teacher of the
-#            five-seed sweep): 9 student runs (runner_up x5 + ablation x4).
-#   retrain  either is missing: train the teacher and the four fold teachers first, then 14 runs
-#            (adds submitted x5, so both recipes in C2.4 share one teacher).
+# Default: only the five runner-up seeds (C2.4), reusing the five-seed sweep's teacher and OOF
+# logits (teacher/unixcoder12_teacher.pt, cache/oof/fold0-3.npz). About 3.5 h on 3 V100.
+#   ABLATIONS=1      also the four single-seed ablations (C1.1, C2.3)
+#   ALLOW_RETRAIN=1  if the teacher/OOF files are gone: retrain them and add the submitted recipe's
+#                    five seeds, so both recipes in C2.4 share one teacher (about 13 h)
+# Without ALLOW_RETRAIN the script stops when those files are missing.
 # Safe to restart: finished runs (runs/rebuttal/<name>/results.json) are skipped.
 set -uo pipefail
 cd "$(dirname "$0")/.." || exit 1
@@ -30,6 +31,11 @@ if [ ! -f "$mode_file" ]; then
 fi
 mode=$(cat "$mode_file")
 echo "mode: $mode   gpus: ${gpus[*]}"
+if [ "$mode" = retrain ] && [ "${ALLOW_RETRAIN:-0}" != 1 ]; then
+    rm -f "$mode_file"
+    echo "teacher/unixcoder12_teacher.pt or cache/oof/fold*.npz is missing: stopping (ALLOW_RETRAIN=1 retrains them)"
+    exit 1
+fi
 
 # --- teachers (retrain mode only) ------------------------------------------------------------
 if [ "$mode" = retrain ]; then
@@ -57,14 +63,15 @@ fi
 sha256sum teacher/unixcoder12_teacher.pt cache/oof/fold{0,1,2,3}.npz > "$out/teacher_sha256.txt"
 
 # --- run list: C2.4 first, ablations last --------------------------------------------------------
-groups="runner_up ablation"; [ "$mode" = retrain ] && groups="runner_up submitted ablation"
+groups="runner_up"; [ "$mode" = retrain ] && groups="runner_up submitted"
+[ "${ABLATIONS:-0}" = 1 ] && groups="$groups ablation"
 mapfile -t runs < <("$python" -c "
 import json, sys
 g = json.load(open('configs/rebuttal/groups.json'))
 order = sys.argv[1].split()
 # interleave so each GPU wave mixes seeds of both C2.4 recipes before the ablations
 c24 = [r for pair in zip(*[g[k] for k in order if k != 'ablation']) for r in pair]
-print('\n'.join(c24 + g['ablation']))" "$groups")
+print('\n'.join(c24 + (g['ablation'] if 'ablation' in order else [])))" "$groups")
 
 # Encode inputs and teacher logits once, so parallel runs do not race to write the same cache.
 FIRST_GPU=${gpus[0]} "$python" - <<'PY' > logs/rebuttal/prepare_cache.log 2>&1 || { echo "cache preparation failed"; exit 1; }
