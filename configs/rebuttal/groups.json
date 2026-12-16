@@ -13,10 +13,12 @@
     "A2_R11_all_seed45",
     "A2_R11_all_seed46"
   ],
-  "ablation": [
+  "ablation_c11": [
     "A2_R11_ema_seed42",
     "A2_R11_ema_exit0_seed42",
-    "A2_R11_ema_attn_seed42",
+    "A2_R11_ema_attn_seed42"
+  ],
+  "ablation_c23": [
     "A2_R11_all_first6_seed42"
   ]
 }

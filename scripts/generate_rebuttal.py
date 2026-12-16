@@ -7,8 +7,8 @@ comparable with it. Groups:
 
   runner_up   A2_R11_ema_exit0_attn, seeds 42-46     (C2.4: seed SD of the second-best recipe)
   submitted   A2_R11_all, seeds 42-46                (C2.4: only needed with a retrained teacher)
-  ablation    seed 42: EMA alone, + exit 0 (mean pooling), + attention pooling (no exit 0),
-              and A2_R11_all with the first six teacher layers   (C1.1, C2.3)
+  ablation_c11  seed 42: EMA alone, + exit 0 (mean pooling), + attention pooling (no exit 0)
+  ablation_c23  seed 42: A2_R11_all with the first six teacher layers
 
 `exit0 + attn` together is runner_up seed 42 and `every second layer` is submitted seed 42 (or the
 five-seed sweep's seed 42), so each ablation has a reference run under the same conditions.
@@ -42,10 +42,12 @@ OUT.mkdir(parents=True, exist_ok=True)
 groups = {
     "runner_up": [write("A2_R11_ema_exit0_attn", f"A2_R11_ema_exit0_attn_seed{s}", s) for s in SEEDS],
     "submitted": [write("A2_R11_all", f"A2_R11_all_seed{s}", s) for s in SEEDS],
-    "ablation": [
+    "ablation_c11": [
         write("A2_R11_ema", "A2_R11_ema_seed42", 42),
         write("A2_R11_ema", "A2_R11_ema_exit0_seed42", 42, exit0=True, head="mean"),
         write("A2_R11_ema", "A2_R11_ema_attn_seed42", 42, exit0=False, head="attn"),
+    ],
+    "ablation_c23": [
         write("A2_R11_all", "A2_R11_all_first6_seed42", 42, teacher_layers=[0, 1, 2, 3, 4, 5]),
     ],
 }

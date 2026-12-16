@@ -3,7 +3,7 @@
 
 C2.4 compares the submitted recipe (A2_R11_all) with the runner-up (A2_R11_ema_exit0_attn) over
 seeds 42-46. In `reuse` mode the submitted recipe's runs are the five-seed sweep's (same teacher,
-OOF logits, split and runtime factor); in `retrain` mode both come from runs/rebuttal/.
+split and runtime factor); in `retrain` mode both come from runs/rebuttal/.
 Public-test numbers are reported, never used to choose anything.
 """
 
@@ -50,7 +50,7 @@ if mode == "retrain":
     submitted = [load(n) for n in groups["submitted"]]
 else:
     submitted = [load(f"A2_R11_all_seed{s}", sweep=True) for s in SEEDS]
-ablation = {n: load(n) for n in groups["ablation"]}
+ablation = {n: load(n) for n in groups["ablation_c11"] + groups["ablation_c23"]}
 
 KEYS = ("S_sel", "sel_F1", "Vul_F1", "MAT_F1", "F1", "GFLOPs")
 
@@ -79,8 +79,8 @@ def fmt(v, k):
 
 
 lines = ["# Reviewer-requested runs", "",
-         f"Mode: **{mode}** (teacher and OOF logits "
-         + ("reused from the five-seed sweep" if mode == "reuse" else "retrained; both C2.4 recipes use them") + ").",
+         f"Mode: **{mode}** ("
+         + ("teacher of the five-seed sweep" if mode == "reuse" else "another teacher; both C2.4 recipes were run with it") + ").",
          "Selection scores use the assumed runtime factor 2.0, as in the five-seed sweep. Public-test numbers",
          "are reported only; nothing was chosen on them.", ""]
 

@@ -14,19 +14,16 @@ comparable with `results/seed_sweep_2026-11-12/`.
 ## Running
 
 ```bash
-git pull && git checkout exp/rebuttal-runs
-GPUS="0 1 2" bash scripts/run_rebuttal.sh      # PYTHON=/path/to/python if needed
+ABLATIONS=c11 GPUS="0 1 2" bash scripts/run_rebuttal.sh      # PYTHON=/path/to/python if needed
 ```
 
-- Default: only the runner-up's five seeds (about 3.5 h on 3 V100), reusing the teacher and OOF
-  logits of the five-seed sweep (`teacher/unixcoder12_teacher.pt`, `cache/oof/fold0-3.npz`). The
-  script stops if they are missing.
-- `ABLATIONS=1` adds the four single-seed ablations. `ALLOW_RETRAIN=1` retrains a missing teacher and
-  the fold teachers and adds the submitted recipe's five seeds (about 13 h); not planned.
-- The mode is written to `mode.txt` on the first start. Restarting the same command skips finished
-  runs, so a crash or a reboot only loses the run in progress.
-- At the end: `summary.md` / `summary.json` and per-run `runs/*/results.json` are written here, and
-  the teacher and OOF logits are archived to `runs/rebuttal/teacher_and_oof.tar` (git-ignored).
-
-Send back this folder (`results/rebuttal_2026-12/`) and upload `teacher_and_oof.tar` (about 2.5 GB)
-somewhere durable, so the teacher never has to be retrained again.
+- This is 8 runs, about 5.5 h on 3 V100: the runner-up's five seeds (C2.4) and three seed-42
+  ablations (C1.1; the fourth row, exit 0 with attention pooling, is the runner-up's seed 42).
+  Without `ABLATIONS` only the five C2.4 runs start (about 3.5 h).
+- `teacher/unixcoder12_teacher.pt` must be the five-seed sweep's teacher (SHA256 `dab2eb9973fd...`).
+  The script checks this and stops otherwise. These eight runs do not use the OOF logits.
+- `ABLATIONS=all` adds the layer-map run (C2.3, needs `cache/oof/`). `ALLOW_RETRAIN=1` accepts
+  another teacher and adds the submitted recipe's five seeds. Neither is planned.
+- Restarting the same command skips finished runs.
+- At the end, `summary.md`, `summary.json` and `runs/*/results.json` are written here, and the teacher
+  (with the OOF logits, if present) is archived to `runs/rebuttal/teacher_and_oof.tar` (git-ignored).
